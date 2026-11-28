@@ -270,11 +270,15 @@ jobs:
       # qemu architectures are booted by cross-platform-actions/action.
       #
       # sparc64 is skipped too: the action's architecture enum only knows
-      # arm64/x86_64, so it can't boot the image yet. The same goes for i386
-      # until the action release that supports it.
+      # arm64/x86_64, so it can't boot the image yet.
+      #
+      # The action's netbsd-i386 branch rather than master, since only that
+      # branch knows i386 so far. It is master plus i386 support, and the image
+      # comes from image_url, so the other architectures are tested as before.
+      # Back to master once that branch is merged.
       - name: Test Image
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
-        uses: cross-platform-actions/action@master
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
+        uses: cross-platform-actions/action@netbsd-i386
         with:
           operating_system: netbsd
           architecture: ${{ matrix.architecture.name }}
@@ -392,7 +396,7 @@ jobs:
             sudo cat /var/run/rc.log || true
 
       - name: Verify File Synchronization
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
         run: cat guest_to_host.txt | grep -q 'guest to host'
 
       # The action still logs in with a generated key, but the image accepts an
@@ -400,7 +404,7 @@ jobs:
       # the resources disk. The VM above is still up (shutdown_vm: false), so
       # assert that path directly with every other method disabled.
       - name: Test Passwordless Login
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
         run: |
           ssh -p 2847 \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
