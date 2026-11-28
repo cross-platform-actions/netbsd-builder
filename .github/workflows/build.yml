@@ -391,6 +391,15 @@ jobs:
             echo "guest is ${skew}s ahead of the host"
             [ "$skew" -gt -60 ] && [ "$skew" -lt 600 ]
 
+            # The i386 kernel has no PAE, so it sees only the memory below
+            # 4 GB. The action runs it on the `pc` machine with 3583M, all of
+            # which lies below 4 GB there; on q35 it would see 2 GB.
+            physmem=$(sysctl -n hw.physmem64)
+            echo "memory: $((physmem / 1024 / 1024)) MiB"
+            if [ '${{ matrix.architecture.name }}' = 'i386' ]; then
+              [ "$physmem" -gt $((3500 * 1024 * 1024)) ]
+            fi
+
             # The per-script boot timeline, when built with boot_timestamps.
             echo 'rc log:'
             sudo cat /var/run/rc.log || true
