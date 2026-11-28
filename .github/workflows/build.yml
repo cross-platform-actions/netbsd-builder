@@ -46,6 +46,10 @@ jobs:
               qemu: sparc64
               uname: sparc64
 
+            - name: i386
+              qemu: x86_64
+              uname: i386
+
           # NetBSD/VAX is built by the SIMH plugin, not qemu, so it can't
           # be part of the architecture list above — add one extra job per
           # version that has a vax var file.
@@ -266,9 +270,10 @@ jobs:
       # qemu architectures are booted by cross-platform-actions/action.
       #
       # sparc64 is skipped too: the action's architecture enum only knows
-      # arm64/x86_64, so it can't boot the image yet.
+      # arm64/x86_64, so it can't boot the image yet. The same goes for i386
+      # until the action release that supports it.
       - name: Test Image
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
         uses: cross-platform-actions/action@master
         with:
           operating_system: netbsd
@@ -387,7 +392,7 @@ jobs:
             sudo cat /var/run/rc.log || true
 
       - name: Verify File Synchronization
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
         run: cat guest_to_host.txt | grep -q 'guest to host'
 
       # The action still logs in with a generated key, but the image accepts an
@@ -395,7 +400,7 @@ jobs:
       # the resources disk. The VM above is still up (shutdown_vm: false), so
       # assert that path directly with every other method disabled.
       - name: Test Passwordless Login
-        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
+        if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64' && matrix.architecture.name != 'i386'
         run: |
           ssh -p 2847 \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \

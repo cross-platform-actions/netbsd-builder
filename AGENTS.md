@@ -76,7 +76,7 @@ manually test the image with `run.sh`, or push to a branch to trigger CI.
 
 - **Triggers:** push to any branch, tags `v*`, PRs to `master`
 - **Runner:** `ubuntu-latest`
-- **Matrix:** versions (9.2, 9.3, 9.4, 10.0, 10.1) x architectures (x86-64, arm64)
+- **Matrix:** versions (9.2 – 11.1) x architectures (x86-64, arm64, sparc64, i386, vax)
   - ARM64 excluded for 9.x versions
 - **Release:** on `v*` tags, creates a draft GitHub release with built images
 
@@ -96,6 +96,7 @@ netbsd-builder/
 │   ├── common.pkrvars.hcl      # Global defaults (memory, cpus, disk, users)
 │   ├── x86-64.pkrvars.hcl     # x86-64 architecture config
 │   ├── arm64.pkrvars.hcl      # ARM64 architecture config
+│   ├── i386.pkrvars.hcl       # i386 architecture config
 │   └── <version>/
 │       ├── common.pkrvars.hcl  # Version-specific installer steps
 │       ├── x86-64.pkrvars.hcl # Version+arch ISO checksum
@@ -161,7 +162,9 @@ Key version differences captured in variables:
 - `generate_entropy_steps` — present in 10.x+, absent in 9.x
 - `hostname_step` — varies between versions
 - `pkgin_network_information_step` — added in 10.x
-- `key_x11_sets` — "m" for 9.x, "n" for 10.x
+- `key_compiler_tools`, `key_x11_sets` — positional in the set menu, so they
+  differ per version *and* per port; set them in `var_files/<version>/<arch>.pkrvars.hcl`
+  (i386 has one kernel set fewer than amd64, so its letters are one earlier)
 
 ### Provisioning Pipeline (after SSH is available)
 
@@ -174,7 +177,8 @@ Key version differences captured in variables:
 
 1. Create `var_files/<version>/` directory
 2. Add `common.pkrvars.hcl` with version-specific installer step variables
-3. Add `x86-64.pkrvars.hcl` (and `arm64.pkrvars.hcl` if applicable) with ISO checksum
+3. Add `x86-64.pkrvars.hcl` and `i386.pkrvars.hcl` (and the other ports' files if
+   applicable) with the ISO checksum and that port's set-menu keys
 4. Add the version to the CI matrix in `.github/workflows/build.yml`
 5. Test the build: `./build.sh <version> <architecture>`
 6. Update `changelog.md`
