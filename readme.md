@@ -87,17 +87,17 @@ to individual scripts. The same lines are logged to `/var/run/rc.log`.
 
 The following architectures and versions are supported:
 
-| Version | x86-64 | ARM64 | SPARC64 | VAX |
-|---------|--------|-------|---------|-----|
-| 11.1    | ✓      | ✓     | ✓       | ✓   |
-| 11.0    | ✓      | ✓     | ✓       | ✓   |
-| 10.2    | ✓      | ✓     | ✓       | ✓   |
-| 10.1    | ✓      | ✓     | ✓       | ✓   |
-| 10.0    | ✓      | ✓     | ✗       | ✗   |
-| 9.5     | ✓      | ✗     | ✗       | ✗   |
-| 9.4     | ✓      | ✗     | ✗       | ✗   |
-| 9.3     | ✓      | ✗     | ✗       | ✗   |
-| 9.2     | ✓      | ✗     | ✗       | ✗   |
+| Version | x86-64 | ARM64 | SPARC64 | VAX | i386 |
+|---------|--------|-------|---------|-----|------|
+| 11.1    | ✓      | ✓     | ✓       | ✓   | ✓    |
+| 11.0    | ✓      | ✓     | ✓       | ✓   | ✓    |
+| 10.2    | ✓      | ✓     | ✓       | ✓   | ✗    |
+| 10.1    | ✓      | ✓     | ✓       | ✓   | ✗    |
+| 10.0    | ✓      | ✓     | ✗       | ✗   | ✗    |
+| 9.5     | ✓      | ✗     | ✗       | ✗   | ✗    |
+| 9.4     | ✓      | ✗     | ✗       | ✗   | ✗    |
+| 9.3     | ✓      | ✗     | ✗       | ✗   | ✗    |
+| 9.2     | ✓      | ✗     | ✗       | ✗   | ✗    |
 
 ## Building Locally
 
@@ -137,7 +137,7 @@ at the path: `output/netbsd-<version>-<architecture>.tar.zst`.
 
 ## Additional Information
 
-The boot loader and the kernel of the x86-64 image use the first serial port,
+The boot loader and the kernel of the x86-64 and i386 images use the first serial port,
 `com0`, as the console. That allows the boot output to be captured when the VM
 is running without a display, which is how the GitHub action runs it. The ARM64
 image uses the serial port by default, since the QEMU `virt` machine has no

@@ -46,6 +46,10 @@ jobs:
               qemu: sparc64
               uname: sparc64
 
+            - name: i386
+              qemu: x86_64
+              uname: i386
+
           # NetBSD/VAX is built by the SIMH plugin, not qemu, so it can't
           # be part of the architecture list above — add one extra job per
           # version that has a vax var file.
@@ -107,6 +111,35 @@ jobs:
             - version: '10.0'
               architecture:
                 name: sparc64
+
+            # i386 is only supported on NetBSD 11.0 and later.
+            - version: 9.2
+              architecture:
+                name: i386
+
+            - version: 9.3
+              architecture:
+                name: i386
+
+            - version: 9.4
+              architecture:
+                name: i386
+
+            - version: 9.5
+              architecture:
+                name: i386
+
+            - version: '10.0'
+              architecture:
+                name: i386
+
+            - version: '10.1'
+              architecture:
+                name: i386
+
+            - version: '10.2'
+              architecture:
+                name: i386
 
     steps:
       - name: Clone Repository
@@ -267,9 +300,14 @@ jobs:
       #
       # sparc64 is skipped too: the action's architecture enum only knows
       # arm64/x86_64, so it can't boot the image yet.
+      #
+      # The action's netbsd-i386 branch rather than master, since only that
+      # branch knows i386 so far. It is master plus i386 support, and the image
+      # comes from image_url, so the other architectures are tested as before.
+      # Back to master once that branch is merged.
       - name: Test Image
         if: matrix.architecture.name != 'vax' && matrix.architecture.name != 'sparc64'
-        uses: cross-platform-actions/action@master
+        uses: cross-platform-actions/action@netbsd-i386
         with:
           operating_system: netbsd
           architecture: ${{ matrix.architecture.name }}
