@@ -62,6 +62,15 @@ keyboard_layout_steps = []
 // sparc64 uses disklabel by default; there is no partition type selection step
 partition_type_steps = []
 
+// newfs gives a file system of 128 GB or more 32 KB blocks, and the sparc64
+// boot block cannot read those: OpenBIOS stops with "Inode not directory".
+partition_edit_steps = [
+  ["a<enter><wait15s>", "Edit the root partition"],
+  ["k<enter><wait15s>", "Block size"],
+  ["c<enter><wait15s>", "16384"],
+  ["x<enter><wait15s>", "OK"],
+]
+
 // sparc64 does not show a geometry confirmation step
 correct_geometry_steps = []
 
@@ -83,7 +92,6 @@ shutdown_timeout = "1h"
 
 // Instead of rebooting, quit QEMU: the template has already provisioned the
 // installed system from the installer's shell, since there is no communicator.
-// cleanup.sh is skipped because zeroing a 12GB disk under TCG is too slow.
 reboot_steps = [
   // The image is built on SCSI but boots from IDE. ROOT.x names a partition
   // of whichever disk the kernel booted from.

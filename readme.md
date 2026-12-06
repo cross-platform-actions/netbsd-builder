@@ -47,6 +47,12 @@ step is abandoned rather than left to fail: sysinst retries that step by
 redisplaying its menu, without a bound and without saying so on the console,
 which swallows every keystroke meant for the screens after it.
 
+The disk is 256 GB, nearly all of it the root file system. Only the blocks the
+installation uses are distributed and written out on the host (see
+[Additional Information](#additional-information)), so the size only sets how
+much the guest can store. The VAX image keeps the 1.5 GB RA92 disk of its own
+template.
+
 Except for the root user, there's one additional user, `runner`, which is the
 user that will be running the commands in the GitHub action. This user is
 allowed use `sudo` without a password.
@@ -165,15 +171,19 @@ way.
 
 The image's zero ranges are turned into actual holes before it is archived, and
 the tar records those holes rather than the zeroes in them, so neither end has to
-read or write the full 12 GB -- only the ~700 MB the installation uses. That
-matters most to the consumer, which writes the image out on every job: without
-it, unpacking took 47 seconds against the 4 the qcow2 conversion needed. The
-compression window is kept at zstd's default decompression limit, so no extra
-flags are needed to unpack it:
+read or write the full 256 GB disk -- only the ~1.5 GB the installation uses.
+That matters most to the consumer, which writes the image out on every job:
+without it, unpacking took 47 seconds against the 4 the qcow2 conversion needed.
+The compression window is kept at zstd's default decompression limit, so no
+extra flags are needed to unpack it:
 
 ```
 curl -sL <url>/netbsd-<version>-<architecture>.tar.zst | zstd -dc | tar -x
 ```
+
+On macOS, APFS allocates many of the holes tar seeks over, so an image unpacked
+there takes up around 50 GB rather than 1.5 GB. ext4 on Linux, which the GitHub
+runners use, keeps every hole.
 
 The VAX image is also provisioned differently. The KA655 firmware's self-test
 is unreliable when the installed system is booted inside the same SIMH process

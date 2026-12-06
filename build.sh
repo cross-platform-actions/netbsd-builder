@@ -59,11 +59,9 @@ download_install_media() {
 
 download_install_media || true
 
-# Turn the image's zero ranges into holes, which is what makes `tar --sparse`
-# worth asking for: tar uses SEEK_HOLE rather than looking for zeroes itself,
-# and the image arrives from the builder fully allocated, so it finds none and
-# archives all 12 GB. Digging first takes both ends down to the ~700 MB the
-# installation uses.
+# Turn the image's zero ranges into holes. SIMH writes zeroes to every sector
+# of the disk it creates, so the VAX image arrives without holes, and tar finds
+# them with SEEK_HOLE rather than by looking for zeroes.
 #
 # `fallocate` is Linux-only and works in place. Elsewhere a raw-to-raw qemu-img
 # conversion skips the zero blocks and so writes a sparse file.
@@ -90,8 +88,6 @@ bundle_image() {
   raw="output/netbsd-$OS_VERSION-$ARCHITECTURE.img"
   bundle="output/netbsd-$OS_VERSION-$ARCHITECTURE.tar.zst"
 
-  # Staged inside output/ so that renaming a 12 GB file stays a rename rather
-  # than becoming a copy onto another file system.
   rm -rf output/bundle
   mkdir -p output/bundle
   mv "$raw" output/bundle/disk.img
