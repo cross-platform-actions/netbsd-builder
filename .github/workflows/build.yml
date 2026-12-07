@@ -371,6 +371,15 @@ jobs:
               fi
             done
 
+            echo 'root file system:'
+            df -k /
+            minimum_root_kb=$((200 * 1024 * 1024))
+            root_kb=$(df -k / | awk 'NR == 2 { print $2 }')
+            if [ "$root_kb" -le "$minimum_root_kb" ]; then
+              echo "root file system is ${root_kb} KB, expected over 200 GB"
+              exit 1
+            fi
+
             cat host_to_guest.txt | grep -q 'host to guest'
             echo 'guest to host' > guest_to_host.txt
 

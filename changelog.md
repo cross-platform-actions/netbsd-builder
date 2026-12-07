@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Added support for NetBSD i386 (11.0, 11.1)
 
+### Changed
+- The disk of every image except VAX is 256 GB instead of 12 GB
+    ([cross-platform-actions/action#111](https://github.com/cross-platform-actions/action/issues/111)).
+    The images are no larger to download or unpack, since only the blocks the
+    installation uses are stored
+
 ## [1.3.0] - 2026-11-07
 ### Added
 - Added support for NetBSD 11.1

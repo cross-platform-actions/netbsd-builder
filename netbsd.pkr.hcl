@@ -37,7 +37,7 @@ variable "cpus" {
 }
 
 variable "disk_size" {
-  default     = "12G"
+  default     = "256G"
   type        = string
   description = "The size in bytes of the hard disk of the VM"
 }
@@ -153,6 +153,12 @@ variable "partition_type_steps" {
   ]
   type        = list(list(string))
   description = "Steps to select the partition type (GPT, MBR, disklabel). Empty on architectures that skip this step."
+}
+
+variable "partition_edit_steps" {
+  default     = []
+  type        = list(list(string))
+  description = "Steps that change the default partitions before they are accepted. They start and end on the list of partitions."
 }
 
 variable "pkgin_network_information_step" {
@@ -389,6 +395,11 @@ source "qemu" "qemu" {
 
     [
       ["b<enter><wait${var.step_wait}s>", "Use default partition sizes"],
+    ],
+
+    var.partition_edit_steps,
+
+    [
       ["x<enter><wait${var.step_wait}s>", "Partition sizes ok"],
       ["b<enter><wait${var.step_wait}s>", "Yes"],
     ],
@@ -575,10 +586,5 @@ build {
     environment_vars = [
       "SECONDARY_USER=${var.secondary_user_username}"
     ]
-  }
-
-  provisioner "shell" {
-    except = var.communicator_type == "none" ? ["qemu.qemu"] : []
-    script = "resources/cleanup.sh"
   }
 }

@@ -90,7 +90,6 @@ netbsd-builder/
 ├── resources/
 │   ├── provision.sh            # Main provisioner (packages, sudo, boot config)
 │   ├── post_install.sh         # SSH configuration (served via HTTP during install)
-│   ├── cleanup.sh              # Disk minimization
 │   └── custom.sh               # Empty placeholder for custom provisioning
 ├── var_files/
 │   ├── common.pkrvars.hcl      # Global defaults (memory, cpus, disk, users)
@@ -140,7 +139,7 @@ netbsd-builder/
 ### File Naming
 
 - All filenames are lowercase
-- Use underscores for shell scripts: `post_install.sh`, `cleanup.sh`
+- Use underscores for shell scripts: `post_install.sh`, `post_install_vax.sh`
 - Use hyphens for architecture names: `x86-64`, `arm64`
 - Documentation files are lowercase: `readme.md`, `changelog.md`
 
@@ -171,7 +170,6 @@ Key version differences captured in variables:
 1. `provision.sh` — installs packages (bash, curl, rsync, sudo), configures sudo,
    sets boot timeout to 0, configures boot scripts for authorized_keys, sets hostname
 2. `custom.sh` — empty placeholder for downstream customization
-3. `cleanup.sh` — fills disks with zeros for better compression
 
 ### Adding a New NetBSD Version
 
